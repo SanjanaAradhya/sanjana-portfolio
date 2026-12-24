@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sanjana-portfolio-6v5xkfq4j-sanjana-db89.vercel.app/sitemap.xml
