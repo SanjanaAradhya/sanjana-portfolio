@@ -87,3 +87,12 @@ body,.site{background:#090611;color:var(--paper)}
 footer{background:#090611;border-top:1px solid var(--line)}
 @media(max-width:620px){.hero h1{font-size:clamp(62px,16vw,95px)}.hero-visual{height:370px}.photo-card{height:320px;width:66%}.scroll-cue{right:0}.orbit-node{width:34px;height:34px}.project-art{border-radius:16px}.particle-field{opacity:.38}}
 @media(prefers-reduced-motion:reduce){.particle-field{display:none}.orbit-node,.float-chip,.visual-orbit,.scroll-cue span{animation:none!important}}
+
+
+/* Reliability, accessibility and project-link polish */
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+.project-live{width:max-content;max-width:100%;text-decoration:none;cursor:pointer}
+.project-live:focus-visible,.nav a:focus-visible,.button-solid:focus-visible,.under-link:focus-visible{outline:2px solid #e4c4ff;outline-offset:4px}
+.particle-field{pointer-events:none;contain:strict}
+@media(max-width:620px){.project-live{font-size:8px;gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-row,.project-art,.project-live b{transition:none!important}}

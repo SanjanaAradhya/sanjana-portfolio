@@ -3,9 +3,9 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Download, Menu, X, Code2, Database, BrainCircuit, Layers3, Sparkles } from "lucide-react";
 
 const projects = [
-  {id:"01", title:"Intelligent Exam Seating", category:"AI / AUTOMATION", desc:"An AI-assisted exam seating platform designed to allocate 500+ students while respecting room capacity, subject separation and seating constraints.", stack:["Python","Flask","MySQL","Genetic Algorithm","Graph Coloring"], metric:"500+", metricText:"STUDENTS"},
-  {id:"02", title:"ECHO EATS", category:"VOICE / COMMERCE", desc:"A voice-assisted food ordering experience combining speech recognition, text-to-speech, cart and order workflows, REST APIs and payment integration.", stack:["Django","React","REST APIs","Speech Recognition","Razorpay"], metric:"VOICE", metricText:"LED ORDERING"},
-  {id:"03", title:"Online Voting System", category:"WEB / SECURITY", desc:"A responsive voting platform with role-based authentication, election workflows, data integrity and real-time result tabulation.", stack:["HTML","CSS","JavaScript","SQL","Authentication"], metric:"01", metricText:"VOTE PER USER"}
+  {id:"01", title:"Intelligent Exam Seating", category:"AI / AUTOMATION", desc:"An AI-assisted exam seating platform designed to allocate 500+ students while respecting room capacity, subject separation and seating constraints.", stack:["Python","Flask","MySQL","Genetic Algorithm","Graph Coloring"], metric:"500+", metricText:"STUDENTS", github:"https://github.com/SanjanaAradhya?tab=repositories"},
+  {id:"02", title:"ECHO EATS", category:"VOICE / COMMERCE", desc:"A voice-assisted food ordering experience combining speech recognition, text-to-speech, cart and order workflows, REST APIs and payment integration.", stack:["Django","React","REST APIs","Speech Recognition","Razorpay"], metric:"VOICE", metricText:"LED ORDERING", github:"https://github.com/SanjanaAradhya?tab=repositories"},
+  {id:"03", title:"Online Voting System", category:"WEB / SECURITY", desc:"A responsive voting platform with role-based authentication, election workflows, data integrity and real-time result tabulation.", stack:["HTML","CSS","JavaScript","SQL","Authentication"], metric:"01", metricText:"VOTE PER USER", github:"https://github.com/SanjanaAradhya?tab=repositories"}
 ];
 const skills = [
   {icon:Code2,title:"Development",text:"Python · JavaScript · ReactJS · Django · HTML5 · CSS3 · Bootstrap"},
@@ -18,16 +18,56 @@ const reveal = {hidden:{opacity:0,y:34},show:{opacity:1,y:0,transition:{duration
 function ParticleField(){
  const canvasRef=useRef(null);
  useEffect(()=>{
-  const canvas=canvasRef.current; if(!canvas) return; const ctx=canvas.getContext("2d"); let raf; let particles=[]; let w=0,h=0; const pointer={x:-1000,y:-1000};
-  const resize=()=>{const dpr=Math.min(window.devicePixelRatio||1,2);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:Math.min(95,Math.floor(w/11))},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.6+.45,p:Math.random()*Math.PI*2}));};
+  const canvas=canvasRef.current;
+  if(!canvas) return;
+  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if(reduced) return;
+  const ctx=canvas.getContext("2d",{alpha:true});
+  if(!ctx) return;
+  let raf=0, particles=[], w=0, h=0, lastFrame=0, stopped=false;
+  const pointer={x:-1000,y:-1000};
+  const resize=()=>{
+   const dpr=Math.min(window.devicePixelRatio||1,1.5);
+   w=canvas.clientWidth; h=canvas.clientHeight;
+   canvas.width=Math.max(1,Math.floor(w*dpr)); canvas.height=Math.max(1,Math.floor(h*dpr));
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   const mobile=window.matchMedia?.("(max-width: 700px)").matches;
+   const count=mobile?14:Math.min(30,Math.max(16,Math.floor(w/42)));
+   particles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.16,vy:(Math.random()-.5)*.16,r:Math.random()*1.3+.45,p:Math.random()*Math.PI*2}));
+  };
   const move=e=>{const r=canvas.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;};
-  const draw=()=>{ctx.clearRect(0,0,w,h);particles.forEach((p,i)=>{p.x+=p.vx;p.y+=p.vy;p.p+=.012;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;const dx=p.x-pointer.x,dy=p.y-pointer.y,d=Math.hypot(dx,dy);if(d<115&&d>0){p.x+=dx/d*.35;p.y+=dy/d*.35;}const alpha=.28+.32*(Math.sin(p.p)+1)/2;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(210,174,255,${alpha})`;ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],dist=Math.hypot(p.x-q.x,p.y-q.y);if(dist<92){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(164,115,226,${(1-dist/92)*.15})`;ctx.lineWidth=.7;ctx.stroke();}}});raf=requestAnimationFrame(draw);};
-  resize();draw();window.addEventListener("resize",resize);canvas.addEventListener("pointermove",move);canvas.addEventListener("pointerleave",()=>{pointer.x=-1000;pointer.y=-1000});return()=>{cancelAnimationFrame(raf);window.removeEventListener("resize",resize);canvas.removeEventListener("pointermove",move);};
+  const draw=now=>{
+   if(stopped) return;
+   raf=requestAnimationFrame(draw);
+   if(now-lastFrame<(window.matchMedia?.("(max-width: 700px)").matches?66:50)) return;
+   lastFrame=now;
+   ctx.clearRect(0,0,w,h);
+   for(let i=0;i<particles.length;i++){
+    const p=particles[i]; p.x+=p.vx; p.y+=p.vy; p.p+=.012;
+    if(p.x<0||p.x>w)p.vx*=-1; if(p.y<0||p.y>h)p.vy*=-1;
+    const dx=p.x-pointer.x,dy=p.y-pointer.y,d=Math.hypot(dx,dy);
+    if(d<100&&d>0){p.x+=dx/d*.2;p.y+=dy/d*.2;}
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(210,174,255,${.22+.2*(Math.sin(p.p)+1)/2})`;ctx.fill();
+    for(let j=i+1;j<particles.length;j++){
+     const q=particles[j],dist=Math.hypot(p.x-q.x,p.y-q.y);
+     if(dist<82){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(164,115,226,${(1-dist/82)*.12})`;ctx.lineWidth=.6;ctx.stroke();}
+    }
+   }
+  };
+  const onVisibility=()=>{if(document.hidden){stopped=true;cancelAnimationFrame(raf);}else if(stopped){stopped=false;lastFrame=0;raf=requestAnimationFrame(draw);}};
+  resize(); raf=requestAnimationFrame(draw);
+  window.addEventListener("resize",resize,{passive:true});
+  document.addEventListener("visibilitychange",onVisibility);
+  const leave=()=>{pointer.x=-1000;pointer.y=-1000;};
+  canvas.addEventListener("pointermove",move,{passive:true});
+  canvas.addEventListener("pointerleave",leave,{passive:true});
+  return()=>{stopped=true;cancelAnimationFrame(raf);window.removeEventListener("resize",resize);document.removeEventListener("visibilitychange",onVisibility);canvas.removeEventListener("pointermove",move);canvas.removeEventListener("pointerleave",leave);};
  },[]);
  return <canvas ref={canvasRef} className="particle-field" aria-hidden="true"/>;
 }
 
-function InView({children,className=""}){return <motion.div className={className} variants={reveal} initial="hidden" whileInView="show" viewport={{once:true,amount:.15}}>{children}</motion.div>}
+function InView({children,className=""}){return <motion.div className={className} variants={reveal} initial={false} whileInView="show" viewport={{once:true,amount:.08,margin:"0px 0px -40px 0px"}}>{children}</motion.div>}
 
 export default function App(){
  const [menu,setMenu]=useState(false);
@@ -53,7 +93,7 @@ export default function App(){
      </div>
      <motion.div className="hero-visual" initial={{opacity:0,scale:.88,rotate:3}} animate={{opacity:1,scale:1,rotate:0}} transition={{duration:1,delay:.35}}>
       <div className="visual-orbit orbit-a"/><div className="visual-orbit orbit-b"/><div className="orbit-node node-a">01</div><div className="orbit-node node-b">✳</div>
-      <div className="photo-card"><img src="/profile.webp" alt="Sanjana B S portrait"/><div className="photo-caption">THE MIND<br/>BEHIND THE<br/>BUILD <b>✳</b></div></div>
+      <div className="photo-card"><img src="/profile.webp" alt="Sanjana B S portrait" loading="eager" fetchPriority="high" decoding="async"/><div className="photo-caption">THE MIND<br/>BEHIND THE<br/>BUILD <b>✳</b></div></div>
       <div className="float-chip chip-one">PYTHON <span>↗</span></div><div className="float-chip chip-two">REACT / DJANGO</div>
       <div className="visual-stamp">CURIOUS<br/>BY DESIGN</div><div className="scroll-cue">SCROLL<br/><span>↓</span></div>
      </motion.div>
@@ -66,7 +106,7 @@ export default function App(){
    </section>
    <section className="work section" id="work">
     <InView><div className="section-label">02 / SELECTED WORK</div><div className="work-heading"><h2>Ideas made<br/><em>real.</em></h2><p>Three projects. Different challenges. One consistent goal: make the experience work better.</p></div></InView>
-    <div className="project-list">{projects.map((p,i)=><InView key={p.id} className={`project-row project-tone-${i+1}`}><div className="project-number">{p.id}<span> / 03</span></div><div className="project-content"><div className="project-category">{p.category}</div><h3>{p.title}</h3><p>{p.desc}</p><div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div><div className="project-live"><i/><span>MOVE TO ACTIVATE / CASE STUDY</span><b>↗</b></div></div><div className="project-art"><div className="art-ring"/><div className="art-number">{p.metric}</div><div className="art-label">{p.metricText}</div><div className="art-cross">✳</div><div className="art-corner">CASE STUDY<br/>NO. {p.id}</div></div></InView>)}</div>
+    <div className="project-list">{projects.map((p,i)=><InView key={p.id} className={`project-row project-tone-${i+1}`}><div className="project-number">{p.id}<span> / 03</span></div><div className="project-content"><div className="project-category">{p.category}</div><h3>{p.title}</h3><p>{p.desc}</p><div className="tags">{p.stack.map(t=><span key={t}>{t}</span>)}</div><a className="project-live" href={p.github} target="_blank" rel="noreferrer" aria-label={`Browse Sanjana’s GitHub repositories for ${p.title}`}><i/><span>FIND REPOSITORY ON GITHUB</span><b>↗</b></a></div><div className="project-art"><div className="art-ring"/><div className="art-number">{p.metric}</div><div className="art-label">{p.metricText}</div><div className="art-cross">✳</div><div className="art-corner">CASE STUDY<br/>NO. {p.id}</div></div></InView>)}</div>
    </section>
    <section className="skills section" id="skills">
     <InView><div className="section-label">03 / THE TOOLKIT</div><div className="skills-heading"><h2>A toolkit for<br/><em>what’s next.</em></h2><p>A growing set of skills, backed by curiosity and a practical, build-first mindset.</p></div></InView>
